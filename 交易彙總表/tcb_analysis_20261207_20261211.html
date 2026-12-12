@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合庫投信｜一週交易彙總分析 2026/12/07–12/11</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:wght@600;700&display=swap');
+:root{
+  --ink:#0d1b2a; --ink-mid:#1e3a5f; --ink-light:#2d5986;
+  --gold:#b8892a; --gold-pale:#f5ecd6; --gold-line:#d4ac5a;
+  --buy:#0a6b3a; --buy-bg:#e6f4ec; --buy-light:#34a85a;
+  --sell:#b91c1c; --sell-bg:#fde8e8; --sell-light:#ef4444;
+  --mm:#5b4fcf; --mm-bg:#ede9fb; --mm-light:#7c72e0;
+  --anue:#c05621; --anue-bg:#fff3e8;
+  --tcb:#0a6b3a; --chb:#c2410c; --direct:#1d4ed8; --other:#4b5563;
+  --border:#e5e7eb; --surface:#f8f9fa;
+  --r:10px; --sh:0 2px 16px rgba(13,27,42,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box} html{scroll-behavior:smooth}
+body{font-family:'Noto Sans TC',sans-serif;background:#eef1f5;color:var(--ink);font-size:14px;line-height:1.6}
+
+/* HEADER */
+.pg-hdr{background:var(--ink);color:#fff;padding:0 40px;display:flex;align-items:stretch;position:relative;overflow:hidden}
+.pg-hdr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-55deg,transparent,transparent 38px,rgba(255,255,255,.03) 38px,rgba(255,255,255,.03) 39px)}
+.hdr-l{flex:1;padding:26px 0;position:relative;z-index:1}
+.hdr-eye{font-size:10px;letter-spacing:3px;color:var(--gold-line);font-family:'DM Mono',monospace;margin-bottom:8px}
+.hdr-ttl{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.2;margin-bottom:5px}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.3px}
+.hdr-r{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:8px;padding:20px 0 20px 32px;position:relative;z-index:1}
+.period-badge{background:var(--gold);color:var(--ink);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'DM Mono',monospace}
+.gen-at{font-size:10px;color:rgba(255,255,255,.3);font-family:'DM Mono',monospace}
+
+/* ACTION BAR */
+.act-bar{background:#fff;border-bottom:2px solid var(--gold-line);padding:9px 40px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.act-bar-lbl{font-size:11px;color:var(--other);margin-right:auto;font-family:'DM Mono',monospace}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 15px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-ink{background:var(--ink);color:#fff} .btn-ink:hover{background:var(--ink-mid)}
+.btn-ol{background:#fff;color:var(--ink);border:1px solid var(--border)} .btn-ol:hover{border-color:var(--ink)}
+
+/* LAYOUT */
+.pg-body{max-width:1180px;margin:24px auto;padding:0 20px 40px;display:flex;flex-direction:column;gap:20px}
+
+/* ALERT */
+.alert-warn{background:#fffbeb;border:1px solid #fbbf24;border-radius:var(--r);padding:11px 16px;display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:#92400e}
+
+/* CARD */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card-hdr{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-ttl{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:9px}
+.card-ico{width:27px;height:27px;border-radius:7px;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.card-body{padding:20px}
+.card-note{font-size:11px;color:var(--other)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpi{background:#fff;border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);border-top:3px solid var(--border);transition:transform .2s}
+.kpi:hover{transform:translateY(-2px)}
+.kpi.k-buy{border-top-color:var(--buy)} .kpi.k-sell{border-top-color:var(--sell)}
+.kpi.k-net{border-top-color:var(--sell)} .kpi.k-mm{border-top-color:var(--mm)}
+.kpi.k-anue{border-top-color:var(--anue)}
+.kpi-lbl{font-size:10px;letter-spacing:1.5px;color:var(--other);font-weight:500;margin-bottom:8px}
+.kpi-val{font-size:21px;font-weight:900;font-family:'DM Mono',monospace;line-height:1.1;margin-bottom:3px}
+.kv-buy{color:var(--buy)} .kv-sell{color:var(--sell)} .kv-neg{color:var(--sell)}
+.kv-mm{color:var(--mm)} .kv-anue{color:var(--anue)}
+.kpi-unit{font-size:10px;color:var(--other)}
+.kpi-note{font-size:11px;color:var(--other);margin-top:5px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl thead tr{background:var(--ink)}
+.tbl th{color:rgba(255,255,255,.82);padding:8px 11px;text-align:right;font-weight:600;font-size:11px;white-space:nowrap}
+.tbl th:first-child{text-align:left}
+.th-buy{color:#6ee7b7!important} .th-sell{color:#fca5a5!important}
+.tbl td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:12px}
+.tbl td:first-child{text-align:left;font-family:'Noto Sans TC',sans-serif;font-size:13px}
+.tbl th.fund{text-align:left}
+.tbl td.fund{text-align:left;font-family:'Noto Sans TC',sans-serif;font-size:12.5px}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover{background:var(--surface)}
+.tr-total{background:var(--gold-pale)!important}
+.tr-total td{border-top:2px solid var(--gold-line)!important;font-weight:700;color:var(--ink)}
+.tr-anue{background:var(--anue-bg)!important}
+.tr-anue td{color:var(--anue)}
+.tr-mm{background:var(--mm-bg)!important}
+.v-buy{color:var(--buy);font-weight:600} .v-sell{color:var(--sell);font-weight:600}
+.v-pos{color:var(--buy)} .v-neg{color:var(--sell)}
+.v-mm{color:var(--mm);font-weight:600}
+
+/* SCROLL */
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.two-col>div{min-width:0;overflow:hidden}
+
+/* CHANNEL PILL */
+.cp{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600}
+.cp-tcb{background:#dcfce7;color:#166534} .cp-chb{background:#ffedd5;color:#9a3412}
+.cp-dir{background:#dbeafe;color:#1e40af} .cp-oth{background:#f1f5f9;color:#475569}
+.cp-anue{background:var(--anue-bg);color:var(--anue)} .cp-life{background:#f3e8ff;color:#7e22ce}
+
+/* DAY TAG */
+.dt{font-size:10px;color:var(--other);font-family:'DM Mono',monospace;margin-left:3px}
+
+/* CHART LEGEND */
+.chart-legend{display:flex;gap:16px;margin-bottom:14px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--other)}
+.legend-dash{width:16px;height:3px;border-radius:2px;flex-shrink:0}
+
+/* CHART SVG */
+.chart-svg{width:100%;overflow:visible;display:block}
+
+/* SEC LABEL */
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--other);text-transform:uppercase;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+
+/* TOP FUND RANK */
+.top-rank{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900}
+.r1{background:#fef3c7;color:#92400e} .r2{background:#f1f5f9;color:#475569} .r3{background:#ffedd5;color:#9a3412}
+
+/* REMARK CARDS */
+.rmk{border-radius:8px;padding:13px 15px;border:1px solid var(--border);border-left:4px solid;background:var(--surface)}
+.rmk-warn{border-left-color:var(--sell)} .rmk-note{border-left-color:var(--gold)}
+.rmk-good{border-left-color:var(--buy)} .rmk-info{border-left-color:var(--direct)}
+.rmk-watch{border-left-color:var(--anue)}
+.rmk-icon{font-size:17px;margin-bottom:6px}
+.rmk-title{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.rmk-body{font-size:12px;color:#374151;line-height:1.8}
+.remark-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+
+/* CHANNEL BAR */
+.ch-bar-wrap{display:flex;flex-direction:column;gap:0}
+.ch-bar-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.ch-bar-row:last-child{border-bottom:none}
+.ch-bar-lbl{width:80px;font-size:12px;font-weight:500;flex-shrink:0}
+.ch-bar-cnt{font-size:11px;color:var(--other);width:20px;flex-shrink:0;text-align:right}
+.ch-bar-track{flex:1;height:16px;background:var(--surface);border-radius:4px;overflow:hidden}
+.ch-bar-fill{height:100%;border-radius:4px;min-width:4px}
+.ch-bar-val{width:65px;text-align:right;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;flex-shrink:0}
+
+/* FOOTER */
+.pg-footer{background:var(--ink);color:rgba(255,255,255,.35);text-align:center;padding:14px;font-size:10.5px;border-radius:var(--r);line-height:1.9}
+
+/* DATE PICKER */
+.date-picker-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dp-label{font-size:11px;font-weight:600;color:var(--other);white-space:nowrap;letter-spacing:.5px}
+.dp-input{border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;font-family:'DM Mono',monospace;color:var(--ink);background:#fff;transition:border-color .2s;height:32px}
+.dp-input:focus{outline:none;border-color:var(--ink-mid)}
+.dp-sep{font-size:12px;color:var(--other);flex-shrink:0}
+.btn-ghost{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1px dashed #d4ac5a;background:#fffbf0;color:#92400e;transition:all .2s;height:32px}
+.btn-ghost:hover{background:#fef3c7}
+.btn.btn-ink,.btn.btn-ol{height:32px}
+@media(max-width:700px){.date-picker-group{gap:6px}.dp-label{display:none}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.card,.kpi{animation:fadeUp .45s ease both}
+.kpi:nth-child(1){animation-delay:.05s} .kpi:nth-child(2){animation-delay:.10s}
+.kpi:nth-child(3){animation-delay:.15s} .kpi:nth-child(4){animation-delay:.20s}
+.kpi:nth-child(5){animation-delay:.25s}
+
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.two-col,.remark-grid{grid-template-columns:1fr}.pg-body{padding:0 12px 40px}.kpi-row{grid-template-columns:52px 1fr 1fr 1fr}.kpi-cell{padding:10px 10px 9px}.kpi-cur{font-size:17px}}
+@media print{.act-bar{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid var(--border)}}
+
+/* ── 9-Metric KPI Panel ── */
+.kpi-panel{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.kpi-row{display:grid;grid-template-columns:68px 1fr 1fr 1fr;align-items:stretch}
+.kpi-divider{height:1px;background:linear-gradient(90deg,transparent 68px,var(--border) 68px)}
+.kpi-row-label{display:flex;align-items:center;justify-content:center;padding:18px 6px;background:#f9fafb;border-right:2px solid var(--border)}
+.kpi-row-badge{writing-mode:vertical-rl;text-orientation:mixed;font-size:11px;font-weight:800;letter-spacing:3px;padding:6px 4px;border-radius:5px}
+.kpi-cell{padding:14px 18px 12px;border-left:1px solid var(--border);position:relative}
+.kpi-lbl{font-size:10px;letter-spacing:1.4px;color:var(--other);font-weight:600;text-transform:uppercase;margin-bottom:5px}
+.kpi-cur{font-size:22px;font-weight:900;font-family:'DM Mono',monospace;line-height:1.1;margin-bottom:6px}
+.kpi-unit{font-size:9.5px;color:var(--other);font-family:'DM Mono',monospace;margin-left:2px}
+.kpi-compare{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+.kpi-prev{font-size:11px;color:#9ca3af;font-family:'DM Mono',monospace}
+.kpi-prev span{color:#6b7280;font-weight:600}
+.kpi-delta{font-size:11.5px;font-family:'DM Mono',monospace;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.delta-pos{background:#dcfce7;color:#166534}
+.delta-neg{background:#fde8e8;color:#991b1b}
+.delta-neu{background:#f1f5f9;color:#475569}
+.k-net{border-top:3px solid var(--border)}
+.k-net-pos{border-top-color:var(--buy)}
+.k-net-neg{border-top-color:var(--sell)}
+.badge-total{background:var(--gold-pale);color:#92400e}
+.badge-gen{background:#dbeafe;color:#1e40af}
+.badge-mm{background:#ede9fb;color:#5b21b6}
+.badge-total{background:var(--ink);color:#fff}
+.badge-gen{background:#d1fae5;color:#065f46}
+.badge-mm{background:#ede9fb;color:#3730a3}
+.kpi-cell{padding:18px 20px;border-right:1px solid #f3f4f6;transition:background .2s}
+.kpi-cell:last-child{border-right:none}
+.kpi-cell:hover{background:#fafafa}
+.k-net{background:linear-gradient(135deg,rgba(255,255,255,0),rgba(248,250,252,.7))}
+.k-net-pos .kpi-val::before{content:'';display:block;width:28px;height:3px;background:var(--buy);border-radius:2px;margin-bottom:6px}
+.k-net-neg .kpi-val::before{content:'';display:block;width:28px;height:3px;background:var(--sell);border-radius:2px;margin-bottom:6px}
+.kpi-lbl{font-size:10px;letter-spacing:1.2px;color:#6b7280;font-weight:600;margin-bottom:7px;text-transform:uppercase}
+.kpi-val{font-size:24px;font-weight:900;font-family:'DM Mono',monospace;line-height:1;margin-bottom:3px}
+.kpi-unit{font-size:10px;color:#9ca3af;margin-bottom:4px}
+.kpi-note{font-size:11px;color:#6b7280;font-style:italic}
+@media(max-width:900px){.kpi-row{grid-template-columns:52px 1fr 1fr 1fr}.kpi-cell{padding:14px 12px}.kpi-val{font-size:18px}}
+@media(max-width:600px){.kpi-row{grid-template-columns:36px 1fr 1fr}.kpi-row .kpi-cell:nth-child(4){grid-column:2/5;border-top:1px solid #f3f4f6}}
+
+
+/* ── v2 additions ── */
+.rankcell{text-align:left!important;font-family:'Noto Sans TC',sans-serif!important;line-height:1.5}
+.rankcell .fd{display:block;font-size:12px;font-weight:600;color:var(--ink)}
+.rankcell .am{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--ink-mid);margin-left:5px}
+.concl-box{margin-top:12px}
+.pct-hot{background:#fde8e8;border-radius:6px;padding:0 5px;color:var(--sell);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="pg-hdr">
+  <div class="hdr-l">
+    <div class="hdr-eye">TAIWAN COOPERATIVE BANK INVESTMENT TRUST · WEEKLY TRADING REPORT</div>
+    <div class="hdr-ttl">一週交易彙總表分析</div>
+    <div class="hdr-sub">分析期間：<span id="hdrPeriod">2026/12/07（一）至 2026/12/11（五）</span>　｜　資料來源：每日交易彙總表、預報信、基金日報表</div>
+  </div>
+  <div class="hdr-r">
+    <div class="period-badge" id="periodBadge">2026/12/07 – 2026/12/11</div>
+    <div class="gen-at">製表日期：2026-12-12</div>
+  </div>
+</header>
+
+<div class="act-bar">
+  <div class="date-picker-group">
+    <label class="dp-label">分析期間</label>
+    <input type="date" id="dpFrom" class="dp-input" value="2026-12-07">
+    <span class="dp-sep">至</span>
+    <input type="date" id="dpTo" class="dp-input" value="2026-12-11">
+    <button class="btn btn-ink" onclick="requestNewReport()">🔍 產生週報</button>
+    <span id="sendTip" style="display:none;font-size:11px;color:#0a6b3a;font-weight:600;white-space:nowrap">✅ 已複製，請貼至 Claude 對話框送出</span>
+    <button class="btn btn-ghost" onclick="setLastWeek()">⚡ 上週</button>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <button class="btn btn-ol" onclick="window.print()">🖨️ 列印</button>
+    <button class="btn btn-ink" onclick="dlHTML()">⬇️ 下載</button>
+  </div>
+</div>
+
+<div class="pg-body">
+
+<div class="card">
+  <div class="card-hdr">
+    <div class="card-ttl"><span class="card-ico">📌</span>第一章｜重點摘要</div><span class="card-note">1 執行摘要～7 一般型逐日申贖情況</span>
+  </div>
+  <div class="card-body"><div style="background:#fffbeb;border:1px solid #fde68a;border-left:5px solid #a16207;border-radius:var(--r);padding:14px 20px;font-size:13.5px;line-height:2"><span style="margin-right:8px">🟡</span><b style="color:#a16207">執行摘要</b><ul style="margin:8px 0 0;padding-left:20px;line-height:2"><li><b style="color:#a16207">一般型轉為淨申購</b>｜淨申購 0.32 億，上週淨贖回 599 萬；前四週平均淨申購 0.19 億，本週多 0.13 億，近五週排第 3。平均每天申購 1,983 萬是上週的 93.92%，平均每天贖回 1,349 萬只有上週的 60.45%：淨額轉正主要是贖回減少。</li><li><b style="color:#a16207">客戶行為：台股大跌時加碼申購</b>｜加權指數 12/04 → 12/11 -10.13%，12/07 -5.07%、12/11 -5.31%。兩個大跌日一般型合計淨申購 1,685 萬，合庫商銀兩天申購台灣高科技 2,079 萬（占兩天一般型申購 42.1%）；12/11 申購台灣高科技 1,184 萬，占當天一般型申購 51.0%。</li><li><b style="color:#a16207">全球醫療照護贖回 1,106 萬</b>｜12/11 安達人壽贖回 464 萬、合庫商銀贖回 411 萬，兩筆占當天一般型贖回 50.9%；安達人壽 12/02 才申購同一檔 459 萬。全球複合收益債淨贖回 770 萬，連三週淨贖回。</li><li><b style="color:#a16207">台灣高科技淨申購 2,821 萬最多</b>｜5 次進入每天申購金額前三名、合計 3,365 萬（都是合庫商銀，占一般型申購 33.9%）；台灣基金淨申購 926 萬，但基富通證 12/10、12/11 贖回台灣基金 908 萬。</li><li><b style="color:#a16207">貨幣型淨申購 19.16 億</b>｜近五週最多（上週 10.40 億）。直銷五筆壽險申購合計 22 億（南山人壽 6、4、1 億，國泰人壽 5 億，全球人壽 6 億），占貨幣型申購 80.5%；銀行通路淨贖回 2.85 億（12/09～12/11 為當天推算）。</li><li><b style="color:#a16207">規模</b>｜一般型 125.21 → 121.77 億（-3.44 億），淨值漲跌 -3.55 億、資金進出 +0.10 億，減少都是淨值下跌；貨幣型 297.14 → 318.06 億（+20.92 億），是壽險申購入帳（12/04 → 12/10 資料日）。</li><li><b style="color:#a16207">下週留意</b>｜12/11 加權 -5.31%，國內兩檔 12/11 淨值下週一公布會反映；已收到預報：12/14 全球人壽贖回 2 億、12/16 大立光贖回 3 億（原預告 12/11，客戶改期）。</li></ul></div><div style="margin-top:30px;padding:6px 0 6px 12px;border-left:4px solid var(--gold);font-size:15px;font-weight:700;color:var(--ink)">2.　整體流量</div><div class="tbl-scroll" style="margin-top:12px"><table class="tbl" style="min-width:820px">
+<thead><tr><th class="fund">類別</th><th class="th-buy">申購</th><th class="th-sell">贖回</th><th>淨額</th>
+<th>上週淨額</th><th>本週平均每天淨額</th><th>上週平均每天淨額</th></tr></thead>
+<tbody><tr><td><span class='cp cp-tcb'>一般型</span></td><td class='v-buy'>0.99</td><td class='v-sell'>0.67</td><td class='v-pos' style='font-weight:700'>+0.32</td><td style='color:#6b7280'>-0.06</td><td class='v-pos' style='font-weight:700'>+0.06</td><td style='color:#6b7280'>-0.01</td></tr><tr><td><span class='cp cp-life'>貨幣型</span></td><td class='v-buy'>27.34</td><td class='v-sell'>8.17</td><td class='v-pos' style='font-weight:700'>+19.16</td><td style='color:#6b7280'>+10.40</td><td class='v-pos' style='font-weight:700'>+3.83</td><td style='color:#6b7280'>+2.08</td></tr><tr><td><span class='cp cp-oth'>加總</span></td><td class='v-buy'>28.33</td><td class='v-sell'>8.85</td><td class='v-pos' style='font-weight:700'>+19.48</td><td style='color:#6b7280'>+10.34</td><td class='v-pos' style='font-weight:700'>+3.90</td><td style='color:#6b7280'>+2.07</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">單位：億元。本週 12/07～12/11 五個交易日；上週取 11/30～12/04 五天對照。淨額＝申購−贖回，正數是淨申購、負數是淨贖回；平均每天＝淨額÷交易日數。貨幣型大額進出逐筆見第 9 段。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li style="margin-bottom:6px"><b>2.1 一般型</b>｜申購 0.99 億、贖回 0.67 億，淨申購 0.32 億；上週淨贖回 599 萬。平均每天申購 1,983 萬是上週的 93.92%、平均每天贖回 1,349 萬是上週的 60.45%，淨額轉正主要是贖回減少；台股大跌的 12/07、12/11 都是淨申購（合計 1,685 萬），漲跌小的 12/09、12/10 小幅淨贖回 18、90 萬。</li><li style="margin-bottom:6px"><b>2.2 貨幣型</b>｜申購 27.34 億、贖回 8.17 億，淨申購 19.16 億；上週淨申購 10.40 億。申購裡 22 億是壽險五筆直銷申購（占 80.5%）；銀行通路申購 5.33 億、贖回 8.17 億，淨贖回 2.85 億，四天各有約 2 億贖回、沒有預報信。</li><li style="margin-bottom:6px"><b>2.3 加總</b>｜申購 28.33 億、贖回 8.85 億，淨申購 19.48 億；上週淨申購 10.34 億。整體的淨申購主要來自貨幣型壽險申購，一般型本週淨申購 0.32 億：一般型是客戶進出股票型與多重資產基金，貨幣型是法人與銀行客戶調度資金。</li></ul></div></div><div style="margin-top:30px;padding:6px 0 6px 12px;border-left:4px solid var(--gold);font-size:15px;font-weight:700;color:var(--ink)">3.　AUM 漲跌貢獻來源</div><div class="tbl-scroll" style="margin-top:12px"><table class="tbl" style="min-width:820px">
+<thead><tr><th class="fund">類別</th><th>期初</th><th>期末</th><th>規模變動</th><th>％</th>
+<th>其中：淨值漲跌</th><th>其中：資金進出</th></tr></thead>
+<tbody><tr><td><span class='cp cp-tcb'>一般型</span></td><td>125.21</td><td>121.77</td><td class='v-neg' style='font-weight:700'>-3.44</td><td class='v-neg'>-2.75%</td><td class='v-neg'>-3.55</td><td class='v-pos' style='font-weight:700'>+0.10</td></tr><tr><td><span class='cp cp-life'>貨幣型</span></td><td>297.14</td><td>318.06</td><td class='v-pos' style='font-weight:700'>+20.92</td><td class='v-pos'>+7.04%</td><td class='v-pos'>+0.08</td><td class='v-pos' style='font-weight:700'>+20.83</td></tr><tr><td><span class='cp cp-oth'>加總</span></td><td>422.35</td><td>439.82</td><td class='v-pos' style='font-weight:700'>+17.47</td><td class='v-pos'>+4.14%</td><td class='v-neg'>-3.46</td><td class='v-pos' style='font-weight:700'>+20.93</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">單位：億元；資料日 12/04 → 12/10（規模比交易晚一個營業日，不能和第 2 段直接相減）。淨值漲跌＝前一資料日規模 × 當日淨值報酬逐日累加；資金進出＝規模變動 − 淨值漲跌。一般型逐檔拆解見第 10 段。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li style="margin-bottom:6px"><b>3.1 一般型</b>｜125.21 → 121.77 億（-3.44 億、-2.75%）＝淨值漲跌 -3.55 億＋資金進出 +0.10 億，減少都是淨值下跌。國內兩檔 -1.09 億（淨值漲跌 -1.41 億、資金進出 +0.33 億），其他 14 檔 -2.36 億（淨值漲跌 -2.13 億、資金進出 -0.22 億；AI電力創新 -11,381 萬最多）。逐檔見第 10 段。</li><li style="margin-bottom:6px"><b>3.2 貨幣型</b>｜297.14 → 318.06 億（+20.92 億、+7.04%）＝淨值漲跌 +0.08 億＋資金進出 +20.83 億。逐日資金進出 +11.70、+9.50、-0.21、-0.16 億，都等於「當天申購 − 前一營業日贖回」；12/07、12/08 的增加是壽險直銷申購入帳。</li><li style="margin-bottom:6px"><b>3.3 加總</b>｜422.35 → 439.82 億（+17.47 億、+4.14%）＝淨值漲跌 -3.46 億＋資金進出 +20.93 億。一般型是淨值下跌、貨幣型是壽險直銷申購入帳。</li></ul></div></div><div style="margin-top:30px;padding:6px 0 6px 12px;border-left:4px solid var(--gold);font-size:15px;font-weight:700;color:var(--ink)">4.　本週資金動向：本週 vs 一個月平均</div><div class="tbl-scroll" style="margin-top:12px"><table class="tbl" style="min-width:820px">
+<thead><tr><th class="fund">類別</th><th>本週淨額</th><th>四週平均淨額</th><th>與平均差</th>
+<th>本週平均每天</th><th>前四週平均每天</th><th>近五週排名</th></tr></thead>
+<tbody><tr><td><span class='cp cp-tcb'>一般型</span></td><td class='v-pos' style='font-weight:700'>+0.32</td><td style='color:#6b7280'>+0.19</td><td class='v-pos' style='font-weight:700'>+0.13</td><td class='v-pos'>+0.06</td><td style='color:#6b7280'>+0.04</td><td>3 / 5</td></tr><tr><td><span class='cp cp-life'>貨幣型</span></td><td class='v-pos' style='font-weight:700'>+19.16</td><td style='color:#6b7280'>-0.82</td><td class='v-pos' style='font-weight:700'>+19.98</td><td class='v-pos'>+3.83</td><td style='color:#6b7280'>-0.16</td><td>1 / 5</td></tr><tr><td><span class='cp cp-oth'>加總</span></td><td class='v-pos' style='font-weight:700'>+19.48</td><td style='color:#6b7280'>-0.63</td><td class='v-pos' style='font-weight:700'>+20.11</td><td class='v-pos'>+3.90</td><td style='color:#6b7280'>-0.13</td><td>1 / 5</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">單位：億元。四週＝前四週 11/09–12/04；前四週平均每天＝四週淨額總和÷20 個交易日（休市週天數少，看平均每天的金額較公平）；淨額正數是淨申購、負數是淨贖回；排名 1＝淨申購最多。</div><div class="sec-lbl" style="margin-top:18px">近一個月逐週淨額（單位：億元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:760px">
+<thead><tr><th class="fund">週別</th><th>交易日</th><th>一般型淨額</th><th>貨幣型淨額</th><th>加總淨額</th><th>一般型平均每天淨額</th></tr></thead>
+<tbody><tr><td>11/09–11/13</td><td style='color:#6b7280'>5</td><td class='v-pos'>+0.33</td><td class='v-neg'>-13.23</td><td class='v-neg'>-12.90</td><td>+0.07</td></tr><tr><td>11/16–11/20</td><td style='color:#6b7280'>5</td><td class='v-neg'>-0.09</td><td class='v-pos'>+1.58</td><td class='v-pos'>+1.48</td><td>-0.02</td></tr><tr><td>11/23–11/27</td><td style='color:#6b7280'>5</td><td class='v-pos'>+0.58</td><td class='v-neg'>-2.02</td><td class='v-neg'>-1.44</td><td>+0.12</td></tr><tr><td>11/30–12/04</td><td style='color:#6b7280'>5</td><td class='v-neg'>-0.06</td><td class='v-pos'>+10.40</td><td class='v-pos'>+10.34</td><td>-0.01</td></tr><tr style='background:var(--surface)'><td>前四週平均</td><td style='color:#6b7280'>5.0</td><td class='v-pos'>+0.19</td><td class='v-neg'>-0.82</td><td class='v-neg'>-0.63</td><td>+0.04</td></tr><tr class='tr-total'><td>本週 12/07–12/11</td><td>5</td><td class='v-pos' style='font-weight:700'>+0.32</td><td class='v-pos' style='font-weight:700'>+19.16</td><td class='v-pos' style='font-weight:700'>+19.48</td><td>+0.06</td></tr></tbody></table></div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li style="margin-bottom:6px"><b>4.1 一般型</b>｜淨申購 0.32 億，前四週平均淨申購 0.19 億，本週多 0.13 億；平均每天淨申購 634 萬，前四週平均每天淨申購 375 萬。近五週排第 3。申購比前四週平均少 0.23 億、贖回少 0.36 億；平均每天贖回 1,349 萬只有前四週平均每天的 64.9%，淨額轉正主要是贖回減少。</li><li style="margin-bottom:6px"><b>4.2 貨幣型</b>｜淨申購 19.16 億，前四週平均淨贖回 0.82 億，差 19.98 億；平均每天淨申購 3.83 億，前四週平均每天淨贖回 0.16 億，近五週排第 1。申購比前四週平均多 15.96 億、贖回少 4.02 億，多出的申購主要是壽險直銷申購。</li><li style="margin-bottom:6px"><b>4.3 加總</b>｜淨申購 19.48 億，前四週平均淨贖回 0.63 億，差 20.11 億；平均每天淨申購 3.90 億，近五週排第 1。</li></ul></div></div><div style="margin-top:30px;padding:6px 0 6px 12px;border-left:4px solid var(--gold);font-size:15px;font-weight:700;color:var(--ink)">5.　Top3 資金流量基金（一般型）</div><div class="tbl-scroll" style="margin-top:12px"><table class="tbl" style="min-width:720px">
+<thead><tr><th>名次</th><th class="fund">基金</th><th class="th-buy">榜上申購</th><th class="th-sell">榜上贖回</th><th>淨額</th></tr></thead>
+<tbody><tr><td><span class='top-rank r1'>1</span></td><td class='fund'>16_台灣高科技</td><td class='v-buy'>3,365<span class='dt'>5 天</span></td><td class='v-sell'>543<span class='dt'>2 天</span></td><td class='v-pos' style='font-weight:700'>+2,821</td></tr><tr><td><span class='top-rank r2'>2</span></td><td class='fund'>21_全球醫療照護</td><td class='v-buy'>—</td><td class='v-sell'>1,106<span class='dt'>3 天</span></td><td class='v-neg' style='font-weight:700'>-1,106</td></tr><tr><td><span class='top-rank r3'>3</span></td><td class='fund'>12_AI電動車</td><td class='v-buy'>1,175<span class='dt'>4 天</span></td><td class='v-sell'>96<span class='dt'>1 天</span></td><td class='v-pos' style='font-weight:700'>+1,079</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">單位：萬元。依每日申購／贖回前三名歸戶相抵後的淨額絕對值排序（同檔可雙邊上榜）；只涵蓋每天前三名，全部上榜基金見 7.1。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li style="margin-bottom:6px"><b>5.1 Top1　16_台灣高科技</b>｜淨申購 2,821 萬（上週 +1,568 萬）。5 次進入申購前三名（合庫商銀 895、401、258、626、1,184 萬），三天是第 1 名，占一般型申購 33.9%；2 次進入贖回前三名（12/08 70 萬、12/10 473 萬，都是合庫商銀）。12/07、12/11 台股大跌當天申購 895、1,184 萬；淨值 12/04 → 12/10 -5.68%，規模 10.21 → 9.83 億（資金進出 +2,066 萬）。</li><li style="margin-bottom:6px"><b>5.2 Top2　21_全球醫療照護</b>｜淨贖回 1,106 萬（上週 +46 萬）。3 次進入贖回前三名：12/09 合庫商銀 231 萬、12/11 安達人壽 464 萬（當天贖回第 1 名）、12/11 合庫商銀 411 萬；占一般型贖回 16.4%。安達人壽 12/02 申購 459 萬，七個交易日後贖回。淨值 12/03 → 12/09 -0.49%，規模 8.37 → 8.29 億（資金進出 -413 萬）。</li><li style="margin-bottom:6px"><b>5.3 Top3　12_AI電動車</b>｜淨申購 1,079 萬（上週 +829 萬）。4 次進入申購前三名（合庫商銀 480、296、254、145 萬）；12/09 合作金庫人壽贖回 96 萬。淨值 12/03 → 12/09 -5.95%，規模 11.48 → 10.96 億（資金進出 +1,542 萬），淨值下跌時仍有資金流入。</li></ul></div></div><div style="margin-top:30px;padding:6px 0 6px 12px;border-left:4px solid var(--gold);font-size:15px;font-weight:700;color:var(--ink)">6.　本週貨幣型大額進出</div><div class="rmk rmk-info concl-box"><div class="rmk-title">重點</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li><b>12/07 南山人壽申購 6 億、國泰人壽申購 5 億</b>：都是 12/03 預告；當天貨幣型申購 11.81 億、贖回 1.88 億，淨申購 9.93 億。</li><li><b>12/08 南山人壽申購 4 億、全球人壽申購 6 億</b>：12/04、12/07 預告；當天貨幣型申購 11.38 億，淨申購 9.33 億。</li><li><b>12/09 南山人壽申購 1 億</b>：12/08 預告。五筆合計 22 億，占本週貨幣型申購 80.5%。</li><li><b>銀行通路四天各約 2 億贖回（部分推算）</b>：12/07 1.88 億、12/08 2.05 億、12/09 2.03 億、12/11 2.00 億，都沒有預報信；銀行通路淨贖回 2.85 億，12/09～12/11 為當天推算（＊）。</li><li><b>已預告的下週大額</b>：12/14 全球人壽贖回 2 億；12/16 大立光贖回 3 億（原預告 12/11，客戶改期）。</li></ul></div></div><div class="sec-lbl" style="margin-top:18px">直銷 vs 銀行通路（單位：億元；已涵蓋 5/5 天；12/09、12/10、12/11 為當天推算＊）</div><div class="tbl-scroll"><table class="tbl" style="min-width:520px"><thead><tr><th class="fund">通路</th><th class="th-buy">申購</th><th class="th-sell">贖回</th><th>淨額</th></tr></thead><tbody><tr><td class='fund'>直銷（壽險／法人）</td><td class='v-buy'>22.01</td><td class='v-sell'>0.00</td><td class='v-pos' style='font-weight:700'>+22.01</td></tr><tr><td class='fund'>銀行通路</td><td class='v-buy'>5.33</td><td class='v-sell'>8.17</td><td class='v-neg' style='font-weight:700'>-2.85</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">直銷＝通路代碼 99900 合庫投信（壽險／法人，大額有預報制度）；銀行通路不在預報制度內。資料：特定日期銷售通路基金規模報表「銷售通路申購贖回總額（貨幣市場基金）」，逐日與每日交易彙總表核對。＊當天推算：該表統計到三個營業日前，尚未涵蓋的日子以「直銷＝執行日當天執行的壽險／法人大額交易（大額一律有預報）、銀行≈交易彙總表當天貨幣型合計−直銷」計算，通路報表到齊後核對（差異只會是直銷未達預報門檻的小額交易）。</div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">逐筆時間軸與預告紀錄見第 9 段。</div><div style="margin-top:30px;padding:6px 0 6px 12px;border-left:4px solid var(--gold);font-size:15px;font-weight:700;color:var(--ink)">7.　一般型逐日申贖情況</div><div class="sec-lbl" style="margin-top:20px">7.1　逐日申贖 Top3 彙總表與解說</div><div class="tbl-scroll"><table class="tbl" style="min-width:520px">
+<thead><tr><th class="fund">日期</th><th class="th-buy">一般型申購</th><th class="th-sell">一般型贖回</th><th>淨額</th></tr></thead>
+<tbody><tr><td>12/07<span class='dt'>一</span></td><td class='v-buy'>2,618</td><td class='v-sell'>1,536</td><td class='v-pos' style='font-weight:700'>+1,082</td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='v-buy'>2,300</td><td class='v-sell'>704</td><td class='v-pos' style='font-weight:700'>+1,596</td></tr><tr><td>12/09<span class='dt'>三</span></td><td class='v-buy'>921</td><td class='v-sell'>939</td><td class='v-neg' style='font-weight:700'>-18</td></tr><tr><td>12/10<span class='dt'>四</span></td><td class='v-buy'>1,757</td><td class='v-sell'>1,847</td><td class='v-neg' style='font-weight:700'>-90</td></tr><tr><td>12/11<span class='dt'>五</span></td><td class='v-buy'>2,321</td><td class='v-sell'>1,718</td><td class='v-pos' style='font-weight:700'>+603</td></tr><tr class='tr-total'><td>一週合計</td><td>9,916</td><td>6,744</td><td class='v-pos'>+3,172</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">單位：萬元。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>五天淨額 +1,082 → +1,596 → -18 → -90 → +603 萬，全週淨申購 3,172 萬。上週是 -11、-2,505、+736、+898、+283 萬。</li><li>申購五天 2,618、2,300、921、1,757、2,321 萬，12/07 最多（台灣高科技 895 萬、台灣基金 507 萬、AI電動車 480 萬）；12/09 只有 921 萬。上週是 2,013、2,057、2,822、1,748、1,917 萬。</li><li>贖回五天 1,536、704、939、1,847、1,718 萬，合計 0.67 億（上週 2,024、4,562、2,087、850、1,634 萬，合計 1.12 億）；本週沒有上週 12/01 那樣單日超過 4,000 萬的贖回。</li><li>本週贖回第 1 名：12/07 合庫商銀台灣基金 330 萬、12/08 元大銀行 AI電力創新 188 萬、12/09 合庫商銀全球複合收益債 542 萬、12/10 合庫商銀台灣高科技 473 萬、12/11 安達人壽全球醫療照護 464 萬。</li></ul></div></div>
+<div class="sec-lbl" style="margin-top:22px">逐日申購前三名（分母＝當日一般型總申購；單位：萬元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:980px">
+<thead><tr><th class="fund">日期</th><th class="fund">第 1 名</th><th class="fund">第 2 名</th>
+<th class="fund">第 3 名</th><th class="th-buy">前三合計</th><th>當日總申購</th>
+<th>前三占比</th><th>第1名占比</th></tr></thead>
+<tbody><tr><td>12/07<span class='dt'>一</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>895 萬</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>507 萬</span></td><td class='rankcell'><span class='fd'>12_AI電動車</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>480 萬</span></td><td>1,883</td><td style='color:#6b7280'>2,618</td><td style='font-weight:700'>71.9%</td><td style='font-weight:700'><span class='pct-hot'>34.2%</span></td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>447 萬</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>401 萬</span></td><td class='rankcell'><span class='fd'>12_AI電動車</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>296 萬</span></td><td>1,145</td><td style='color:#6b7280'>2,300</td><td style='font-weight:700'>49.8%</td><td style='font-weight:700'>19.5%</td></tr><tr><td>12/09<span class='dt'>三</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>279 萬</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>258 萬</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-dir'>基富通證</span><span class='am'>102 萬</span></td><td>639</td><td style='color:#6b7280'>921</td><td style='font-weight:700'>69.4%</td><td style='font-weight:700'><span class='pct-hot'>30.3%</span></td></tr><tr><td>12/10<span class='dt'>四</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>626 萬</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>331 萬</span></td><td class='rankcell'><span class='fd'>12_AI電動車</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>254 萬</span></td><td>1,211</td><td style='color:#6b7280'>1,757</td><td style='font-weight:700'>68.9%</td><td style='font-weight:700'><span class='pct-hot'>35.6%</span></td></tr><tr><td>12/11<span class='dt'>五</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>1,184 萬</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>497 萬</span></td><td class='rankcell'><span class='fd'>12_AI電動車</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>145 萬</span></td><td>1,827</td><td style='color:#6b7280'>2,321</td><td style='font-weight:700'>78.7%</td><td style='font-weight:700'><span class='pct-hot'>51.0%</span></td></tr><tr class='tr-total'><td>一週合計</td><td colspan='3'></td><td>6,704</td><td>9,916</td><td>67.6%</td><td></td></tr></tbody></table></div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>前三名占當日一般型申購的比重，五天依序 71.9%、49.8%、69.4%、68.9%、78.7%，全週 67.6%（上週 69.7%）。</li><li>第 1 名占比 34.2%、19.5%、30.3%、35.6%、51.0%：台灣高科技合庫商銀三天（12/07 895 萬、12/10 626 萬、12/11 1,184 萬）、台灣基金合庫商銀兩天（12/08 447 萬、12/09 279 萬）。</li><li>台灣高科技 5 次進入申購前三名、合計 3,365 萬，都是合庫商銀；台灣基金 6 次、合計 2,164 萬：合庫商銀五次（507、447、279、331、497 萬）、基富通證一次（102 萬）；AI電動車 4 次、合計 1,175 萬，都是合庫商銀。</li><li>五天的申購前三名共 15 筆：合庫商銀 14 筆（6,603 萬，占一般型申購 66.6%）、基富通證 1 筆（102 萬）；只有三檔基金進入申購前三名。</li></ul></div></div>
+<div class="sec-lbl" style="margin-top:22px">逐日贖回前三名（分母＝當日一般型總贖回；單位：萬元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:980px">
+<thead><tr><th class="fund">日期</th><th class="fund">第 1 名</th><th class="fund">第 2 名</th>
+<th class="fund">第 3 名</th><th class="th-sell">前三合計</th><th>當日總贖回</th>
+<th>前三占比</th><th>第1名占比</th></tr></thead>
+<tbody><tr><td>12/07<span class='dt'>一</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>330 萬</span></td><td class='rankcell'><span class='fd'>30_全球複合收益債</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>228 萬</span></td><td class='rankcell'><span class='fd'>10_標普利變</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>189 萬</span></td><td>747</td><td style='color:#6b7280'>1,536</td><td style='font-weight:700'>48.7%</td><td style='font-weight:700'>21.5%</td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='rankcell'><span class='fd'>31_AI電力創新多重資產基金</span><span class='cp cp-oth'>元大銀行</span><span class='am'>188 萬</span></td><td class='rankcell'><span class='fd'>04_非投資等級</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>105 萬</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>70 萬</span></td><td>364</td><td style='color:#6b7280'>704</td><td style='font-weight:700'>51.7%</td><td style='font-weight:700'>26.8%</td></tr><tr><td>12/09<span class='dt'>三</span></td><td class='rankcell'><span class='fd'>30_全球複合收益債</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>542 萬</span></td><td class='rankcell'><span class='fd'>21_全球醫療照護</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>231 萬</span></td><td class='rankcell'><span class='fd'>12_AI電動車</span><span class='cp cp-life'>合作金庫人壽</span><span class='am'>96 萬</span></td><td>869</td><td style='color:#6b7280'>939</td><td style='font-weight:700'>92.5%</td><td style='font-weight:700'><span class='pct-hot'>57.7%</span></td></tr><tr><td>12/10<span class='dt'>四</span></td><td class='rankcell'><span class='fd'>16_台灣高科技</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>473 萬</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-dir'>基富通證</span><span class='am'>455 萬</span></td><td class='rankcell'><span class='fd'>31_AI電力創新多重資產基金</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>309 萬</span></td><td>1,237</td><td style='color:#6b7280'>1,847</td><td style='font-weight:700'>67.0%</td><td style='font-weight:700'>25.6%</td></tr><tr><td>12/11<span class='dt'>五</span></td><td class='rankcell'><span class='fd'>21_全球醫療照護</span><span class='cp cp-life'>安達人壽</span><span class='am'>464 萬</span></td><td class='rankcell'><span class='fd'>01_台灣基金</span><span class='cp cp-dir'>基富通證</span><span class='am'>452 萬</span></td><td class='rankcell'><span class='fd'>21_全球醫療照護</span><span class='cp cp-tcb'>合庫商銀</span><span class='am'>411 萬</span></td><td>1,327</td><td style='color:#6b7280'>1,718</td><td style='font-weight:700'>77.2%</td><td style='font-weight:700'>27.0%</td></tr><tr class='tr-total'><td>一週合計</td><td colspan='3'></td><td>4,544</td><td>6,744</td><td>67.4%</td><td></td></tr></tbody></table></div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>前三名占當日一般型贖回的比重，五天依序 48.7%、51.7%、92.5%、67.0%、77.2%，全週 67.4%（上週 67.1%）。</li><li>第 1 名占比 21.5%、26.8%、57.7%、25.6%、27.0%：12/09 全球複合收益債合庫商銀 542 萬占比最高。</li><li>12/11 贖回前三名有兩筆是全球醫療照護（安達人壽 464 萬、合庫商銀 411 萬），合計 875 萬，占當天一般型贖回 50.9%。</li><li>五天的贖回前三名共 15 筆：合庫商銀 10 筆（2,888 萬，占一般型贖回 42.8%）、基富通證 2 筆（908 萬，占 13.5%）、安達人壽 1 筆（464 萬）、元大銀行 1 筆（188 萬）、合作金庫人壽 1 筆（96 萬）。</li></ul></div></div><div class="sec-lbl" style="margin-top:22px">本週上榜基金歸戶淨額（申購榜＋贖回榜相抵；單位：萬元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:640px">
+<thead><tr><th class="fund">基金</th><th class="th-buy">榜上申購</th><th class="th-sell">榜上贖回</th><th>淨額</th></tr></thead>
+<tbody><tr><td class='fund'>16_台灣高科技</td><td class='v-buy'>3,365<span class='dt'>5 天</span></td><td class='v-sell'>543<span class='dt'>2 天</span></td><td class='v-pos' style='font-weight:700'>+2,821</td></tr><tr><td class='fund'>12_AI電動車</td><td class='v-buy'>1,175<span class='dt'>4 天</span></td><td class='v-sell'>96<span class='dt'>1 天</span></td><td class='v-pos' style='font-weight:700'>+1,079</td></tr><tr><td class='fund'>01_台灣基金</td><td class='v-buy'>2,164<span class='dt'>6 天</span></td><td class='v-sell'>1,238<span class='dt'>3 天</span></td><td class='v-pos' style='font-weight:700'>+926</td></tr><tr><td class='fund'>04_非投資等級</td><td class='v-buy'>—</td><td class='v-sell'>105<span class='dt'>1 天</span></td><td class='v-neg' style='font-weight:700'>-105</td></tr><tr><td class='fund'>10_標普利變</td><td class='v-buy'>—</td><td class='v-sell'>189<span class='dt'>1 天</span></td><td class='v-neg' style='font-weight:700'>-189</td></tr><tr><td class='fund'>31_AI電力創新多重資產基金</td><td class='v-buy'>—</td><td class='v-sell'>497<span class='dt'>2 天</span></td><td class='v-neg' style='font-weight:700'>-497</td></tr><tr><td class='fund'>30_全球複合收益債</td><td class='v-buy'>—</td><td class='v-sell'>770<span class='dt'>2 天</span></td><td class='v-neg' style='font-weight:700'>-770</td></tr><tr><td class='fund'>21_全球醫療照護</td><td class='v-buy'>—</td><td class='v-sell'>1,106<span class='dt'>3 天</span></td><td class='v-neg' style='font-weight:700'>-1,106</td></tr></tbody></table></div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>歸戶相抵後淨申購最多的是台灣高科技 +2,821 萬（申購 3,365 萬、贖回 543 萬；上週 +1,568 萬），其次 AI電動車 +1,079 萬（上週 +829 萬）、台灣基金 +926 萬（上週 +169 萬）。</li><li>淨贖回最多的是全球醫療照護 -1,106 萬（上週 +46 萬），其次全球複合收益債 -770 萬（上週 -1,229 萬）、AI電力創新 -497 萬（上週 -398 萬）、標普利變 -189 萬、非投資等級 -105 萬（上週 -567 萬）。</li><li>台灣高科技逐日淨額 +895、+331、+258、+153、+1,184 萬，五天都是淨申購；台灣基金 +177、+447、+381、-124、+45 萬，12/10 基富通證贖回 455 萬當天轉為淨贖回。</li><li>這張表的方向和第 10 段規模一致：國內兩檔資金進出 +0.33 億（台灣基金 +1,194 萬、台灣高科技 +2,066 萬）、AI電動車 +1,542 萬、AI電力創新 -598 萬、全球醫療照護 -413 萬。規模涵蓋 12/04、12/07～12/09 四天的交易，這四天一般型交易淨額 +0.29 億，規模的資金進出 +0.10 億，方向一致。</li><li>這張表只涵蓋每天前三名，排行榜外的零星申贖不在內；全貌請看第 2 段的總量。</li></ul></div></div><div class="sec-lbl" style="margin-top:20px">7.2　指數與基金淨值變動表格與相關性說明</div><div class="tbl-scroll"><table class="tbl" style="min-width:860px">
+<thead><tr><th class="fund">交易日</th><th>台灣加權指數</th><th>台灣基金淨值</th><th>台灣高科技淨值</th>
+<th class="th-buy">一般型申購</th><th class="th-sell">一般型贖回</th><th>淨額</th></tr></thead>
+<tbody><tr><td>12/07<span class='dt'>一</span></td><td class='v-neg' style='font-family:DM Mono,monospace;font-weight:700'>-5.07%</td><td class='v-neg' style='font-family:DM Mono,monospace'>-6.71%</td><td class='v-neg' style='font-family:DM Mono,monospace'>-6.51%</td><td class='v-buy'>2,618</td><td class='v-sell'>1,536</td><td class='v-pos' style='font-weight:700'>+1,082</td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='v-pos' style='font-family:DM Mono,monospace;font-weight:700'>+0.23%</td><td class='v-pos' style='font-family:DM Mono,monospace'>+0.95%</td><td class='v-pos' style='font-family:DM Mono,monospace'>+0.89%</td><td class='v-buy'>2,300</td><td class='v-sell'>704</td><td class='v-pos' style='font-weight:700'>+1,596</td></tr><tr><td>12/09<span class='dt'>三</span></td><td class='v-neg' style='font-family:DM Mono,monospace;font-weight:700'>-0.88%</td><td class='v-neg' style='font-family:DM Mono,monospace'>-1.37%</td><td class='v-neg' style='font-family:DM Mono,monospace'>-1.26%</td><td class='v-buy'>921</td><td class='v-sell'>939</td><td class='v-neg' style='font-weight:700'>-18</td></tr><tr><td>12/10<span class='dt'>四</span></td><td class='v-pos' style='font-family:DM Mono,monospace;font-weight:700'>+0.64%</td><td class='v-pos' style='font-family:DM Mono,monospace'>+1.42%</td><td class='v-pos' style='font-family:DM Mono,monospace'>+1.28%</td><td class='v-buy'>1,757</td><td class='v-sell'>1,847</td><td class='v-neg' style='font-weight:700'>-90</td></tr><tr><td>12/11<span class='dt'>五</span></td><td class='v-neg' style='font-family:DM Mono,monospace;font-weight:700'>-5.31%</td><td style='color:#9ca3af'>—</td><td style='color:#9ca3af'>—</td><td class='v-buy'>2,321</td><td class='v-sell'>1,718</td><td class='v-pos' style='font-weight:700'>+603</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">漲跌為日變動；申贖單位：萬元。國內股票型淨值＝當日；12/11 的淨值報表下一個營業日才寄達，先以指數對照。海外型淨值落後一日，與費城半導體指數、那斯達克指數的對照見下方說明。指數：財經日報指數整理表「最新收盤價」欄（產檔日＝交易日次日，檔內 observe_date 逐日核對）；淨值：基金日報表附件 NAV PDF 台幣 A 類（12/11 的淨值報表 12/14 才寄，該格標「—」）。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">相關性說明</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li><b>大跌兩天都是淨申購。</b>12/07 加權 -5.07%（國內兩檔淨值 -6.71%、-6.51%），申購 2,618 萬、贖回 1,536 萬，淨申購 1,082 萬，合庫商銀申購台灣高科技 895 萬、台灣基金 507 萬；12/11 加權 -5.31%，淨申購 603 萬，合庫商銀申購台灣高科技 1,184 萬（占當天一般型申購 51.0%）。兩天合計淨申購 1,685 萬。</li><li><b>漲跌小的日子小幅淨贖回。</b>12/09 加權 -0.88%（淨值 -1.37%、-1.26%），淨贖回 18 萬，申購只有 921 萬；12/10 加權 +0.64%（淨值 +1.42%、+1.28%），淨贖回 90 萬，合庫商銀贖回台灣高科技 473 萬、基富通證贖回台灣基金 455 萬。</li><li><b>國內兩檔跌幅比大盤多。</b>12/04 → 12/10 台灣基金淨值 62.10 → 58.50 元（-5.80%）、台灣高科技 52.82 → 49.82 元（-5.68%），加權同期 -5.09%；12/07 加權 -5.07%，兩檔淨值 -6.71%、-6.51%。12/11 淨值報表 12/14 寄到。</li><li><b>海外型：淨值下跌。</b>美股費城半導體指數 12/02 → 12/08 -7.20%、那斯達克指數 -2.69%；AI電力創新淨值（台幣 A）12/03 9.07 → 12/09 8.70 元（-4.08%）、AI電動車 26.07 → 24.52 元（-5.95%）。費城半導體指數 12/10 -4.69%、12/11 +4.24%，海外型淨值落後一日，下週計算的淨值會反映。</li><li><b>匯率影響小。</b>美元兌台幣 12/04 33.039 → 12/11 33.043，幾乎不變。</li></ul></div></div><div class="sec-lbl" style="margin-top:22px">重點觀察</div><div class="remark-grid"><div class="rmk rmk-good"><div class="rmk-icon">📈</div><div class="rmk-title">一般型轉為淨申購 0.32 億，近五週排第 3</div><div class="rmk-body">上週淨贖回 599 萬，本週比前四週平均多 0.13 億。平均每天贖回 1,349 萬只有上週的 60.45%、前四週平均每天的 64.9%：淨額轉正主要是贖回減少，申購也比一個月平均少（80.9%）。</div></div><div class="rmk rmk-note"><div class="rmk-icon">📊</div><div class="rmk-title">台股兩天大跌都是淨申購</div><div class="rmk-body">12/07 加權 -5.07%、12/11 -5.31%，兩天合計淨申購 1,685 萬；合庫商銀兩天申購台灣高科技 2,079 萬（占兩天一般型申購 42.1%），12/11 一筆 1,184 萬占當天一般型申購 51.0%。</div></div><div class="rmk rmk-warn"><div class="rmk-icon">🔍</div><div class="rmk-title">全球醫療照護贖回 1,106 萬</div><div class="rmk-body">12/09 合庫商銀 231 萬、12/11 安達人壽 464 萬、12/11 合庫商銀 411 萬，占一般型贖回 16.4%；安達人壽 12/02 才申購同一檔 459 萬，七個交易日後贖回差不多金額。前四週這檔贖回合計 1,108 萬。</div></div><div class="rmk rmk-warn"><div class="rmk-icon">🔍</div><div class="rmk-title">全球複合收益債連三週淨贖回、基富通證贖回台灣基金</div><div class="rmk-body">全球複合收益債 12/07 贖回 228 萬、12/09 贖回 542 萬（合庫商銀），五週淨贖回 0.64 億。基富通證 12/10、12/11 贖回台灣基金 455、452 萬，前幾週這家多半是申購。</div></div><div class="rmk rmk-good"><div class="rmk-icon">📈</div><div class="rmk-title">台灣高科技淨申購 2,821 萬，五天都是淨申購</div><div class="rmk-body">5 次進入申購前三名、合計 3,365 萬（都是合庫商銀，占一般型申購 33.9%）；五週淨申購 1.41 億。AI電動車淨申購 1,079 萬、台灣基金淨申購 926 萬。</div></div></div></div>
+</div>
+<div class="card">
+  <div class="card-hdr">
+    <div class="card-ttl"><span class="card-ico">🏆</span>8｜最近一個月累計 Top3：申購／贖回／加總</div><span class="card-note">一般型；每日前三名累計</span>
+  </div>
+  <div class="card-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<div><div class="sec-lbl">累計申購 Top3</div><div class="tbl-scroll"><table class="tbl">
+<thead><tr><th>名次</th><th class="fund">基金</th><th class="th-buy">榜上申購</th></tr></thead><tbody><tr><td><span class='top-rank r1'>1</span></td><td class='fund'>16_台灣高科技</td><td class='v-buy' style='font-weight:700'>16,623<span class='dt'>24 天</span></td></tr><tr><td><span class='top-rank r2'>2</span></td><td class='fund'>01_台灣基金</td><td class='v-buy' style='font-weight:700'>14,928<span class='dt'>31 天</span></td></tr><tr><td><span class='top-rank r3'>3</span></td><td class='fund'>12_AI電動車</td><td class='v-buy' style='font-weight:700'>5,978<span class='dt'>16 天</span></td></tr></tbody></table></div></div>
+<div><div class="sec-lbl">累計贖回 Top3</div><div class="tbl-scroll"><table class="tbl">
+<thead><tr><th>名次</th><th class="fund">基金</th><th class="th-sell">榜上贖回</th></tr></thead><tbody><tr><td><span class='top-rank r1'>1</span></td><td class='fund'>01_台灣基金</td><td class='v-sell' style='font-weight:700'>8,931<span class='dt'>20 天</span></td></tr><tr><td><span class='top-rank r2'>2</span></td><td class='fund'>30_全球複合收益債</td><td class='v-sell' style='font-weight:700'>7,911<span class='dt'>10 天</span></td></tr><tr><td><span class='top-rank r3'>3</span></td><td class='fund'>31_AI電力創新多重資產基金</td><td class='v-sell' style='font-weight:700'>2,851<span class='dt'>9 天</span></td></tr></tbody></table></div></div>
+</div>
+<div class="sec-lbl" style="margin-top:18px">累計加總 Top3（申購 − 贖回，依淨額絕對值）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:620px">
+<thead><tr><th>名次</th><th class="fund">基金</th><th>淨額</th><th class="th-buy">榜上申購</th><th class="th-sell">榜上贖回</th></tr></thead>
+<tbody><tr><td><span class='top-rank r1'>1</span></td><td class='fund'>16_台灣高科技</td><td class='v-pos' style='font-weight:700'>+14,118</td><td class='v-buy'>16,623</td><td class='v-sell'>2,505</td></tr><tr><td><span class='top-rank r2'>2</span></td><td class='fund'>30_全球複合收益債</td><td class='v-neg' style='font-weight:700'>-6,411</td><td class='v-buy'>1,500</td><td class='v-sell'>7,911</td></tr><tr><td><span class='top-rank r3'>3</span></td><td class='fund'>01_台灣基金</td><td class='v-pos' style='font-weight:700'>+5,997</td><td class='v-buy'>14,928</td><td class='v-sell'>8,931</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">期間 11/09–12/11（前四週＋本週）；單位：萬元，小字為上榜天數。只統計每日一般型申購／贖回前三名。</div><div class="sec-lbl" style="margin-top:22px">一個月內經常上榜的基金（本週上榜，或前四週有兩週以上上榜；單位：萬元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:960px">
+<thead><tr><th class="fund">基金</th><th class="th-buy">前四週申購榜</th><th class="th-buy">本週申購榜</th>
+<th class="th-sell">前四週贖回榜</th><th class="th-sell">本週贖回榜</th><th>上榜週數</th><th class="fund">型態</th></tr></thead>
+<tbody><tr><td class='fund'>16_台灣高科技</td><td class='v-buy'>13,259<span class='dt'>19 天</span></td><td class='v-buy' style='font-weight:700'>3,365<span class='dt'>5 天</span></td><td class='v-sell'>1,962<span class='dt'>4 天</span></td><td class='v-sell' style='font-weight:700'>543<span class='dt'>2 天</span></td><td style='color:#6b7280'>5 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 4 週上榜</span></td></tr><tr><td class='fund'>01_台灣基金</td><td class='v-buy'>12,764<span class='dt'>25 天</span></td><td class='v-buy' style='font-weight:700'>2,164<span class='dt'>6 天</span></td><td class='v-sell'>7,693<span class='dt'>17 天</span></td><td class='v-sell' style='font-weight:700'>1,238<span class='dt'>3 天</span></td><td style='color:#6b7280'>5 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 4 週上榜</span></td></tr><tr><td class='fund'>12_AI電動車</td><td class='v-buy'>4,803<span class='dt'>12 天</span></td><td class='v-buy' style='font-weight:700'>1,175<span class='dt'>4 天</span></td><td class='v-sell'>1,014<span class='dt'>3 天</span></td><td class='v-sell' style='font-weight:700'>96<span class='dt'>1 天</span></td><td style='color:#6b7280'>5 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 4 週上榜</span></td></tr><tr><td class='fund'>30_全球複合收益債</td><td class='v-buy'>1,500<span class='dt'>2 天</span></td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>7,141<span class='dt'>8 天</span></td><td class='v-sell' style='font-weight:700'>770<span class='dt'>2 天</span></td><td style='color:#6b7280'>5 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 4 週上榜</span></td></tr><tr><td class='fund'>21_全球醫療照護</td><td class='v-buy'>459<span class='dt'>1 天</span></td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>1,108<span class='dt'>3 天</span></td><td class='v-sell' style='font-weight:700'>1,106<span class='dt'>3 天</span></td><td style='color:#6b7280'>4 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 3 週上榜</span></td></tr><tr><td class='fund'>31_AI電力創新多重資產基金</td><td class='v-buy'>—</td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>2,354<span class='dt'>7 天</span></td><td class='v-sell' style='font-weight:700'>497<span class='dt'>2 天</span></td><td style='color:#6b7280'>4 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 3 週上榜</span></td></tr><tr><td class='fund'>04_非投資等級</td><td class='v-buy'>231<span class='dt'>1 天</span></td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>1,001<span class='dt'>5 天</span></td><td class='v-sell' style='font-weight:700'>105<span class='dt'>1 天</span></td><td style='color:#6b7280'>4 / 5</td><td class='fund'><span class='cp cp-tcb'>前四週有 3 週上榜</span></td></tr><tr><td class='fund'>27_入息多重資產</td><td class='v-buy'>—</td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>516<span class='dt'>2 天</span></td><td class='v-sell' style='font-weight:700'>—</td><td style='color:#6b7280'>2 / 5</td><td class='fund'><span class='cp cp-oth'>本週未上榜</span></td></tr><tr><td class='fund'>20_ESG積極組合</td><td class='v-buy'>—</td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>439<span class='dt'>2 天</span></td><td class='v-sell' style='font-weight:700'>—</td><td style='color:#6b7280'>2 / 5</td><td class='fund'><span class='cp cp-oth'>本週未上榜</span></td></tr><tr><td class='fund'>19_ESG穩健組合</td><td class='v-buy'>—</td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>822<span class='dt'>3 天</span></td><td class='v-sell' style='font-weight:700'>—</td><td style='color:#6b7280'>2 / 5</td><td class='fund'><span class='cp cp-oth'>本週未上榜</span></td></tr><tr><td class='fund'>10_標普利變</td><td class='v-buy'>—</td><td class='v-buy' style='font-weight:700'>—</td><td class='v-sell'>—</td><td class='v-sell' style='font-weight:700'>189<span class='dt'>1 天</span></td><td style='color:#6b7280'>1 / 5</td><td class='fund'><span class='cp cp-anue'>本週新上榜</span></td></tr></tbody></table></div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li><b>申購 Top3</b>：台灣高科技 1.66 億（24 天）、台灣基金 1.49 億（31 天）、AI電動車 0.60 億（16 天）。本週分別占五週累計的 20.2%、14.5%、19.7%。</li><li><b>贖回 Top3</b>：台灣基金 0.89 億（20 天，本週 1,238 萬）、全球複合收益債 0.79 億（10 天，本週 770 萬）、AI電力創新 0.29 億（9 天，本週 497 萬）；全球醫療照護 0.22 億（本週 1,106 萬）。</li><li><b>加總 Top3</b>：台灣高科技淨申購 1.41 億、全球複合收益債淨贖回 0.64 億、台灣基金淨申購 0.60 億。台灣高科技前四週 +11,297 萬、本週 +2,821 萬；全球複合收益債前四週 -5,641 萬、本週 -770 萬；台灣基金前四週 +5,071 萬、本週 +926 萬。</li><li><b>其他</b>：AI電動車淨申購 0.49 億（本週 +1,079 萬）、AI電力創新淨贖回 0.29 億（本週 -497 萬）、全球醫療照護淨贖回 0.18 億（本週 -1,106 萬）。</li><li><b>經常上榜的基金</b>（進入每天申購或贖回金額前三名）：台灣基金、台灣高科技、AI電動車、全球複合收益債五週都上榜；全球醫療照護、AI電力創新、非投資等級四週。</li></ul></div></div></div>
+</div>
+<div class="card">
+  <div class="card-hdr">
+    <div class="card-ttl"><span class="card-ico">🏦</span>9｜貨幣型申贖時間軸</div><span class="card-note">單位：億元</span>
+  </div>
+  <div class="card-body"><div class="sec-lbl">預報信載明的大額交易（單位：億元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:760px">
+<thead><tr><th class="fund">日期</th><th class="fund">法人</th><th>動作</th><th>金額</th>
+<th>當日貨幣型同向總量</th><th class="fund">預告紀錄</th></tr></thead>
+<tbody><tr><td>12/07<span class='dt'>一</span></td><td class='fund'>南山人壽</td><td><span class='v-buy'>申購</span></td><td style='font-weight:700'>6.00</td><td style='color:#6b7280'>11.81</td><td class='fund' style='font-size:11.5px;color:var(--other)'>12/3 預告</td></tr><tr><td>12/07<span class='dt'>一</span></td><td class='fund'>國泰人壽</td><td><span class='v-buy'>申購</span></td><td style='font-weight:700'>5.00</td><td style='color:#6b7280'>11.81</td><td class='fund' style='font-size:11.5px;color:var(--other)'>12/3 預告</td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='fund'>南山人壽</td><td><span class='v-buy'>申購</span></td><td style='font-weight:700'>4.00</td><td style='color:#6b7280'>11.38</td><td class='fund' style='font-size:11.5px;color:var(--other)'>12/4 預告</td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='fund'>全球人壽</td><td><span class='v-buy'>申購</span></td><td style='font-weight:700'>6.00</td><td style='color:#6b7280'>11.38</td><td class='fund' style='font-size:11.5px;color:var(--other)'>12/7 預告</td></tr><tr><td>12/09<span class='dt'>三</span></td><td class='fund'>南山人壽</td><td><span class='v-buy'>申購</span></td><td style='font-weight:700'>1.00</td><td style='color:#6b7280'>1.85</td><td class='fund' style='font-size:11.5px;color:var(--other)'>12/8 預告</td></tr></tbody></table></div>
+<div class="sec-lbl" style="margin-top:18px">貨幣型逐日申贖（單位：億元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:900px">
+<thead><tr><th class="fund">日期</th><th class="th-buy">直銷申購</th><th class="th-sell">直銷贖回</th><th class="th-buy">銀行申購</th><th class="th-sell">銀行贖回</th><th class="th-buy">合計申購</th><th class="th-sell">合計贖回</th><th>淨額</th></tr></thead>
+<tbody><tr><td>12/07<span class='dt'>一</span></td><td class='v-buy'>11.00</td><td class='v-sell'>0.00</td><td class='v-buy'>0.81</td><td class='v-sell'>1.88</td><td class='v-buy'>11.81</td><td class='v-sell'>1.88</td><td class='v-pos' style='font-weight:700'>+9.93</td></tr><tr><td>12/08<span class='dt'>二</span></td><td class='v-buy'>10.00</td><td class='v-sell'>0.00</td><td class='v-buy'>1.38</td><td class='v-sell'>2.05</td><td class='v-buy'>11.38</td><td class='v-sell'>2.05</td><td class='v-pos' style='font-weight:700'>+9.33</td></tr><tr><td>12/09<span class='dt'>三</span></td><td class='v-buy'>1.00＊</td><td class='v-sell'>0.00＊</td><td class='v-buy'>0.85＊</td><td class='v-sell'>2.03＊</td><td class='v-buy'>1.85</td><td class='v-sell'>2.03</td><td class='v-neg' style='font-weight:700'>-0.19</td></tr><tr><td>12/10<span class='dt'>四</span></td><td class='v-buy'>0.00＊</td><td class='v-sell'>0.00＊</td><td class='v-buy'>1.87＊</td><td class='v-sell'>0.21＊</td><td class='v-buy'>1.87</td><td class='v-sell'>0.21</td><td class='v-pos' style='font-weight:700'>+1.66</td></tr><tr><td>12/11<span class='dt'>五</span></td><td class='v-buy'>0.00＊</td><td class='v-sell'>0.00＊</td><td class='v-buy'>0.42＊</td><td class='v-sell'>2.00＊</td><td class='v-buy'>0.42</td><td class='v-sell'>2.00</td><td class='v-neg' style='font-weight:700'>-1.57</td></tr></tbody></table></div>
+<div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">＊當天推算：直銷＝執行日當天執行的壽險／法人大額交易（大額一律有預報）、銀行≈交易彙總表當天貨幣型合計−直銷，通路報表到齊後核對。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>貨幣型全週申購 27.34 億、贖回 8.17 億，淨申購 19.16 億；上週淨申購 10.40 億。不計五筆有預報的壽險申購（22 億），淨贖回 2.84 億。</li><li><b>直銷：12/07 南山人壽申購 6 億、國泰人壽申購 5 億</b>：都是 12/03 預報；當天貨幣型申購 11.81 億、贖回 1.88 億，淨申購 9.93 億。</li><li><b>直銷：12/08 南山人壽申購 4 億、全球人壽申購 6 億；12/09 南山人壽申購 1 億</b>：分別在 12/04、12/07、12/08 預報；12/08 當天貨幣型申購 11.38 億、淨申購 9.33 億。五筆合計 22 億，占本週貨幣型申購 80.5%。</li><li><b>銀行通路</b>：申購 5.33 億、贖回 8.17 億，淨贖回 2.85 億（上週淨贖回 0.60 億），以合庫商銀為主；12/07、12/08 已與通路報表核對，12/09～12/11 為當天推算。12/07、12/08、12/09、12/11 各有約 2 億贖回（1.88、2.05、2.03、2.00 億），12/10 申購約 1.87 億，都沒有預報信。</li><li><b>入帳時點與下週</b>：貨幣型規模逐日的資金進出（12/07 +11.70、12/08 +9.50、12/09 -0.21、12/10 -0.16 億）都等於「當天申購 − 前一營業日贖回」，差距在 28 萬以內；12/10 的贖回與 12/11 的申購落在下期 12/11 資料日。大立光原預告 12/11 贖回 3 億，12/10 改到 12/16；另已預告 12/14 全球人壽贖回 2 億。</li></ul></div></div><div class="sec-lbl" style="margin-top:22px">重點觀察</div><div class="remark-grid"><div class="rmk rmk-note"><div class="rmk-icon">🏦</div><div class="rmk-title">壽險直銷申購貨幣型 22 億</div><div class="rmk-body">12/07 南山人壽 6 億、國泰人壽 5 億，12/08 南山人壽 4 億、全球人壽 6 億，12/09 南山人壽 1 億，占本週貨幣型申購 80.5%。已預告 12/14 全球人壽贖回 2 億、12/16 大立光贖回 3 億。</div></div><div class="rmk rmk-watch"><div class="rmk-icon">❓</div><div class="rmk-title">銀行通路四天各約 2 億贖回</div><div class="rmk-body">12/07 1.88 億、12/08 2.05 億、12/09 2.03 億、12/11 2.00 億，都沒有預報信，銀行通路淨贖回 2.85 億；12/09～12/11 為當天推算，通路報表統計到三個營業日前，下週核對實際通路。</div></div></div></div>
+</div>
+<div class="card">
+  <div class="card-hdr">
+    <div class="card-ttl"><span class="card-ico">💼</span>10｜每檔基金 AUM／淨申贖變動／貢獻度</div><span class="card-note">資料日 12/04 → 12/10｜規模比交易晚一個營業日，不得直接相減</span>
+  </div>
+  <div class="card-body"><div class="tbl-scroll"><table class="tbl" style="min-width:1180px">
+<thead><tr><th class="fund">基金</th><th>期初規模（億）</th><th>期末規模（億）</th><th>規模變動</th><th>其中：淨值漲跌</th>
+<th>其中：淨申贖（資金進出）</th><th>貢獻度</th><th class="fund">型態</th><th>資金數字可信度</th></tr></thead>
+<tbody><tr><td class='fund'>合庫AI電力創新多重資產基金</td><td>26.42</td><td>25.28</td><td class='v-neg' style='font-weight:700'>-11,381</td><td class='v-neg'>-10,783</td><td class='v-neg' style='font-weight:700'>-598</td><td>33.0%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫台灣基金</td><td>14.44</td><td>13.72</td><td class='v-neg' style='font-weight:700'>-7,166</td><td class='v-neg'>-8,360</td><td class='v-pos' style='font-weight:700'>+1,194</td><td>20.8%</td><td class='fund'><span class='cp cp-dir'>淨值下跌、資金流入</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫AI電動車及車聯網創新基金</td><td>11.48</td><td>10.96</td><td class='v-neg' style='font-weight:700'>-5,276</td><td class='v-neg'>-6,818</td><td class='v-pos' style='font-weight:700'>+1,542</td><td>15.3%</td><td class='fund'><span class='cp cp-dir'>淨值下跌、資金流入</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫台灣高科技基金</td><td>10.21</td><td>9.83</td><td class='v-neg' style='font-weight:700'>-3,715</td><td class='v-neg'>-5,781</td><td class='v-pos' style='font-weight:700'>+2,066</td><td>10.8%</td><td class='fund'><span class='cp cp-dir'>淨值下跌、資金流入</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫AI多重資產基金</td><td>2.33</td><td>2.21</td><td class='v-neg' style='font-weight:700'>-1,207</td><td class='v-neg'>-1,341</td><td class='v-pos' style='font-weight:700'>+134</td><td>3.5%</td><td class='fund'><span class='cp cp-dir'>淨值下跌、資金流入</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫2032目標日期多重資產收益基金</td><td>6.61</td><td>6.51</td><td class='v-neg' style='font-weight:700'>-952</td><td class='v-neg'>-710</td><td class='v-neg' style='font-weight:700'>-241</td><td>2.8%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫核心趨勢多重基金</td><td>3.69</td><td>3.61</td><td class='v-neg' style='font-weight:700'>-877</td><td class='v-neg'>-664</td><td class='v-neg' style='font-weight:700'>-214</td><td>2.5%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫全球醫療照護產業多重資產收益基金</td><td>8.37</td><td>8.29</td><td class='v-neg' style='font-weight:700'>-833</td><td class='v-neg'>-420</td><td class='v-neg' style='font-weight:700'>-413</td><td>2.4%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>全球核心基礎建設基金</td><td>2.40</td><td>2.34</td><td class='v-neg' style='font-weight:700'>-595</td><td class='v-neg'>-363</td><td class='v-neg' style='font-weight:700'>-232</td><td>1.7%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫標普利變特別股收益指數基金</td><td>4.05</td><td>3.99</td><td class='v-neg' style='font-weight:700'>-558</td><td class='v-neg'>-219</td><td class='v-neg' style='font-weight:700'>-339</td><td>1.6%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td>高</td></tr><tr><td class='fund'>合庫樂活安養ESG積極成長組合基金</td><td>3.44</td><td>3.39</td><td class='v-neg' style='font-weight:700'>-501</td><td class='v-neg'>-414</td><td class='v-neg' style='font-weight:700'>-87</td><td>1.5%</td><td class='fund'><span class='cp cp-oth'>主要是淨值變動</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫入息優化多重資產基金</td><td>3.87</td><td>3.83</td><td class='v-neg' style='font-weight:700'>-429</td><td class='v-neg'>-123</td><td class='v-neg' style='font-weight:700'>-306</td><td>1.2%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td>高</td></tr><tr><td class='fund'>合庫樂活安養ESG穩健成長組合基金</td><td>3.32</td><td>3.28</td><td class='v-neg' style='font-weight:700'>-425</td><td class='v-neg'>-234</td><td class='v-neg' style='font-weight:700'>-191</td><td>1.2%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>淨值下跌＋資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr><td class='fund'>合庫全球非投資等級債券基金</td><td>5.95</td><td>5.92</td><td class='v-neg' style='font-weight:700'>-289</td><td class='v-pos'>+119</td><td class='v-neg' style='font-weight:700'>-407</td><td>0.8%</td><td class='fund'><span class='cp cp-anue'>淨值上漲、資金流出</span></td><td>高</td></tr><tr><td class='fund'>合庫新興多重收益基金</td><td>2.18</td><td>2.16</td><td class='v-neg' style='font-weight:700'>-201</td><td class='v-neg'>-21</td><td class='v-neg' style='font-weight:700'>-180</td><td>0.6%</td><td class='fund'><span class='cp' style='background:var(--sell-bg);color:var(--sell)'>資金流出</span></td><td>高</td></tr><tr><td class='fund'>全球複合收益債券基金</td><td>16.46</td><td>16.45</td><td class='v-neg' style='font-weight:700'>-35</td><td class='v-pos'>+674</td><td class='v-neg' style='font-weight:700'>-709</td><td>0.1%</td><td class='fund'><span class='cp cp-anue'>淨值上漲、資金流出</span></td><td><span style='color:var(--gold);font-weight:700'>低</span></td></tr><tr class='tr-total'><td>一般型合計</td><td>125.21</td><td>121.77</td><td>-34,439</td><td>-35,458</td><td>+1,019</td><td>100.0%</td><td class='fund'><span class='cp cp-dir'>淨值下跌、資金流入</span></td><td></td></tr><tr style='background:var(--surface)'><td class='fund'>合庫貨幣市場基金（貨幣型）</td><td>297.14</td><td>318.06</td><td class='v-pos' style='font-weight:700'>+209,155</td><td class='v-pos'>+845</td><td class='v-pos' style='font-weight:700'>+208,310</td><td>—</td><td class='fund'><span class='cp cp-tcb'>淨值上漲＋資金流入</span></td><td>高</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">規模變動／淨值漲跌／淨申贖單位：萬元。每一列「規模變動＝淨值漲跌＋淨申贖」，逐檔與合計皆與官方報表相符（差異 0）。貢獻度＝該檔規模變動占一般型合計變動的比重（方向與合計相反者為負）。淨申贖是推算值（規模變動減掉淨值影響），可信度標「低」＝資金量比淨值波動小，方向可參考、金額別當精確；多級別基金取台幣 A 類淨值當代表。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">解讀</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>一般型規模 125.21 → 121.77 億，減少 3.44 億（-2.75%）；拆開是「淨值漲跌 -3.55 億、資金進出 +0.10 億」，減少都是淨值下跌，資金小幅流入。逐日 12/07 -2.95 億、12/08 -1.22 億、12/09 -0.30 億、12/10 +1.02 億。</li><li>國內兩檔規模合計 -1.09 億（淨值漲跌 -1.41 億、資金進出 +0.33 億）：台灣基金 -7,166 萬（資金進出 +1,194 萬）、台灣高科技 -3,715 萬（資金進出 +2,066 萬）。</li><li>其他 14 檔合計 -2.36 億（淨值漲跌 -2.13 億、資金進出 -0.22 億）：AI電力創新 -11,381 萬（資金進出 -598 萬，占一般型規模減少的 33.0%）、AI電動車 -5,276 萬（資金進出 +1,542 萬）、AI多重資產 -1,207 萬；16 檔規模全部減少，全球複合收益債只減少 35 萬（淨值漲跌 +674 萬、資金進出 -709 萬）。</li><li>本期淨值跌幅大，多數基金的資金數字可信度低，只能當方向參考；方向和排行榜一致。</li><li>貨幣型 297.14 → 318.06 億（+20.92 億、+7.04%）＝淨值漲跌 +0.08 億＋資金進出 +20.83 億。合計 422.35 → 439.82 億（+17.47 億、+4.14%）＝淨值漲跌 -3.46 億＋資金進出 +20.93 億。</li></ul></div></div><div class="sec-lbl" style="margin-top:22px">逐日規模（單位：億元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:720px">
+<thead><tr><th class="fund">資料日</th><th>一般型</th><th>增減</th><th>貨幣型</th><th>增減</th><th>合計</th><th>增減</th></tr></thead>
+<tbody><tr><td>12/04</td><td>125.21</td><td class='v-neg'>-0.31</td><td>297.14</td><td class='v-pos'>+3.95</td><td>422.35</td><td class='v-pos'>+3.65</td></tr><tr><td>12/07</td><td>122.26</td><td class='v-neg'>-2.95</td><td>308.88</td><td class='v-pos'>+11.74</td><td>431.15</td><td class='v-pos'>+8.80</td></tr><tr><td>12/08</td><td>121.04</td><td class='v-neg'>-1.22</td><td>318.40</td><td class='v-pos'>+9.51</td><td>439.44</td><td class='v-pos'>+8.29</td></tr><tr><td>12/09</td><td>120.74</td><td class='v-neg'>-0.30</td><td>318.21</td><td class='v-neg'>-0.19</td><td>438.95</td><td class='v-neg'>-0.49</td></tr><tr><td>12/10</td><td>121.77</td><td class='v-pos'>+1.02</td><td>318.06</td><td class='v-neg'>-0.15</td><td>439.82</td><td class='v-pos'>+0.87</td></tr></tbody></table></div><div class="sec-lbl" style="margin-top:22px">近五週規模變動（單位：億元）</div>
+<div class="tbl-scroll"><table class="tbl" style="min-width:760px">
+<thead><tr><th class="fund">週別</th><th>資料日</th><th>一般型期末</th><th>一般型變動</th><th>貨幣型期末</th><th>貨幣型變動</th></tr></thead>
+<tbody><tr><td>11/09–11/13</td><td style='color:#6b7280'>11/06 → 11/12</td><td>127.89</td><td class='v-pos' style='font-weight:700'>+5.26</td><td>307.39</td><td class='v-pos' style='font-weight:700'>+5.84</td></tr><tr><td>11/16–11/20</td><td style='color:#6b7280'>11/13 → 11/19</td><td>120.44</td><td class='v-neg' style='font-weight:700'>-7.53</td><td>289.52</td><td class='v-neg' style='font-weight:700'>-16.66</td></tr><tr><td>11/23–11/27</td><td style='color:#6b7280'>11/20 → 11/26</td><td>119.45</td><td class='v-pos' style='font-weight:700'>+1.83</td><td>287.51</td><td class='v-neg' style='font-weight:700'>-1.59</td></tr><tr><td>11/30–12/04</td><td style='color:#6b7280'>11/27 → 12/03</td><td>125.52</td><td class='v-pos' style='font-weight:700'>+6.10</td><td>293.19</td><td class='v-pos' style='font-weight:700'>+6.40</td></tr><tr style='background:var(--surface)'><td>前四週平均變動</td><td></td><td></td><td class='v-pos' style='font-weight:700'>+1.42</td><td></td><td class='v-neg' style='font-weight:700'>-1.50</td></tr><tr class='tr-total'><td>本週 12/07–12/11</td><td style='color:#6b7280'>12/04 → 12/10</td><td>121.77</td><td class='v-neg' style='font-weight:700'>-3.44</td><td>318.06</td><td class='v-pos' style='font-weight:700'>+20.92</td></tr></tbody></table></div><div style="font-size:11px;color:var(--other);margin-top:8px;line-height:1.9">每週從上週最後一個資料日起算，各列各自成立、不要串起來相加。</div><div class="rmk rmk-info concl-box"><div class="rmk-title">與近一個月比較</div><div class="rmk-body"><ul style="margin:0;padding-left:18px;line-height:2"><li>近五週一般型規模每週變動 +5.26、-7.53、+1.83、+6.10、-3.44 億；前四週平均每週 +1.42 億，五週累計 +2.22 億。</li><li>本週 -3.44 億由上週 +6.10 億轉為減少，主要是淨值下跌：台股 12/04 → 12/10 -5.09%；資金進出 +0.10 億，接近持平。</li><li>一般型期末 121.77 億，低於上週期末 125.52 億，仍高於 11/19、11/26 的 120.44、119.45 億。上週期末 12/03 → 本週期初 12/04 這一個資料日減少 0.31 億。</li><li>貨幣型近五週 +5.84、-16.66、-1.59、+6.40、+20.92 億，前四週平均 -1.50 億、五週累計 +14.91 億；期末 318.06 億是近五週最高，連兩週增加，都是壽險直銷申購入帳。</li></ul></div></div><div class="sec-lbl" style="margin-top:22px">重點觀察</div><div class="remark-grid"><div class="rmk rmk-warn"><div class="rmk-icon">📉</div><div class="rmk-title">一般型規模 -3.44 億，都是淨值下跌</div><div class="rmk-body">125.21 → 121.77 億，淨值漲跌 -3.55 億、資金進出 +0.10 億；16 檔規模全部減少，AI電力創新 -11,381 萬最多（占 33.0%），國內兩檔 -1.09 億。</div></div><div class="rmk rmk-note"><div class="rmk-icon">📊</div><div class="rmk-title">國內兩檔淨值跌幅比大盤多</div><div class="rmk-body">12/04 → 12/10 台灣基金淨值 -5.80%、台灣高科技 -5.68%，加權同期 -5.09%；兩檔規模合計減少 1.09 億，資金進出 +0.33 億，有資金流入。</div></div><div class="rmk rmk-info"><div class="rmk-icon">📐</div><div class="rmk-title">資金流估算的可信度</div><div class="rmk-body">本期淨值跌幅大，多數基金的資金金額不到淨值漲跌的 1.5 倍，可信度低，只能當方向參考；資金進出絕對值最大的是台灣高科技 +2,066 萬、AI電動車 +1,542 萬、台灣基金 +1,194 萬。</div></div><div class="rmk rmk-watch"><div class="rmk-icon">⚠️</div><div class="rmk-title">12/11 台股再跌 5.31%</div><div class="rmk-body">12/11 加權 -5.31%（12/04 → 12/11 累計 -10.13%），國內兩檔 12/11 淨值下週一公布會反映；費城半導體指數 12/10 -4.69%、12/11 +4.24%，海外型下週計算的淨值會反映，下期一般型規模可能續減。</div></div></div></div>
+</div><div class="alert-warn" style="background:var(--surface);border-color:var(--border);color:#4b5563"><span>🧾</span><div style="line-height:1.9">【資料來源與驗算】① 本期交易日 12/07～12/11 五天；上週對照取 11/30～12/04 五天，本次重新讀取的上週數字與排行，與上期週報 data.json 逐欄核對相符。② 逐日申贖與排行取自 12/07～12/11 五封「每日交易彙總表」原始郵件內文（都在當天寄出）；每日「一般型＋貨幣型＝合計」與淨申贖欄各自驗算相符。③ 貨幣型法人進出取自預報原始郵件（12/07 南山人壽 6 億、國泰人壽 5 億，12/03 預告；12/08 南山人壽 4 億，12/04 預告；12/08 全球人壽 6 億，12/07 預告；12/09 南山人壽 1 億，12/08 預告；都是申購），並與當日貨幣型總量對照；大立光 12/10 預告 12/11 贖回 3 億，同日客戶改到 12/16。直銷與銀行通路的拆分取自「特定日期銷售通路基金規模」報表（通路 99900 合庫投信＝直銷），逐日與每日交易彙總表核對。該表統計到三個營業日前，12/11 寄達的報表統計到 12/08：12/07 與交易彙總表相符、12/08 贖回差 11,327 元（贖回以單位數申請，通路報表是淨值算出後的實際金額）；12/09～12/11 在執行日推算（直銷＝當天執行的壽險／法人大額交易、銀行≈交易彙總表當天合計−直銷），報告以「＊」標示，下期用通路報表核對。12/07 與上週 12/01～12/04 在最新報表合計與交易彙總表不符（直銷 99900 漏列），自動改用涵蓋那天且合計相符的較早報表；上期推算的 12/02～12/04 直銷／銀行數字與通路報表實際值核對一致，上期不需要更正。本期沒有收到單一基金大額贖回通知信，也沒有配息情形通知。④ 規模資料：期初 12/04，變動日 12/07～12/10 四天。五個資料日的 PDF 合計與 xlsx 歷史檔一般型、貨幣型、合計逐日核對差異皆為 0；逐日合計、一般型合計與期間合計（-3.44 億）三道核對差異皆為 0。⑤ 指數漲跌取自財經日報指數整理表「最新收盤價」欄，逐日核對檔內 observe_date。12/11 國內淨值報表 12/14 才寄，該格標「—」。⑥ 近一個月背景由 month_context.py 組裝：11/09～11/13、11/16～11/20、11/23～11/27、11/30～12/04 四週沿用已出刊週報資料，四週排行齊全；規模背景與本期快照核對一致。⑦ 交易金額與規模金額涵蓋的日子不同，規模也比交易晚入帳，兩組數字不能直接相減比對。</div></div>
+<div class="pg-footer">
+  本報告依每日交易彙總表整理製作，數據僅供內部管理參考，不得作為對外引用或投資建議之依據。<br>
+  資料期間：2026/12/07（一）至 2026/12/11（五）　｜　製表日：2026-12-12　｜　合庫投信 投資管理部
+</div>
+</div><!-- /pg-body -->
+
+<script>
+function dlHTML(){
+  const b=new Blob([document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download=`合庫投信_週報_20261207_20261211.html`;a.click();
+}
+function fmtDate(d){return d.toISOString().split('T')[0]}
+function parseDate(s){return new Date(s+'T00:00:00')}
+function weekdayTW(d){return['日','一','二','三','四','五','六'][d.getDay()]}
+function updatePeriodDisplay(){
+  const f=document.getElementById('dpFrom').value;
+  const t=document.getElementById('dpTo').value;
+  if(!f||!t)return;
+  const fd=parseDate(f),td=parseDate(t);
+  document.getElementById('periodBadge').textContent=f.replace(/-/g,'/')+' – '+t.replace(/-/g,'/');
+  document.getElementById('hdrPeriod').textContent=`${f.replace(/-/g,'/')}（${weekdayTW(fd)}）至 ${t.replace(/-/g,'/')}（${weekdayTW(td)}）`;
+}
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.dp-input').forEach(el=>el.addEventListener('change',updatePeriodDisplay));
+});
+function setLastWeek(){
+  const today=new Date();const dow=today.getDay();
+  const toFri=dow===0?2:dow===6?1:dow+1;
+  const fri=new Date(today);fri.setDate(today.getDate()-toFri);
+  const mon=new Date(fri);mon.setDate(fri.getDate()-4);
+  document.getElementById('dpFrom').value=fmtDate(mon);
+  document.getElementById('dpTo').value=fmtDate(fri);
+  updatePeriodDisplay();
+}
+function requestNewReport(){
+  const from=document.getElementById('dpFrom').value;
+  const to=document.getElementById('dpTo').value;
+  if(!from||!to){alert('請先選擇起訖日期');return}
+  const msg='請製作一週交易彙總表與 AUM 分析，分析期間：'+from+' '+to+'（v3 11 段版型，流程見 code/一週交易彙總表流程.md）';
+  if(typeof window.sendPrompt==='function'){window.sendPrompt(msg);}
+  else{
+    const tip=document.getElementById('sendTip');
+    navigator.clipboard&&navigator.clipboard.writeText(msg).then(()=>{tip.style.display='inline';setTimeout(()=>tip.style.display='none',4000)}).catch(()=>{});
+  }
+}
+</script>
+</body>
+</html>
